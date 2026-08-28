@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Happy Raksha Bandhan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBEEDC;
+    --maroon:#6B1E2B;
+    --marigold:#E29332;
+    --thread:#C1443C;
+    --ink:#3A1F1A;
+    --blush:#F4C9B8;
+    --gold-line: rgba(226,147,50,0.35);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; height:100%; overflow:hidden;
+    background:var(--maroon);
+    font-family:'Nunito',sans-serif;
+    color:var(--ink);
+  }
+  h1,h2,.display{font-family:'Fraunces',serif; font-weight:600; margin:0;}
+  .italic{font-style:italic; font-weight:500;}
+  .eyebrow{
+    font-family:'Nunito'; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    font-size:.7rem; color:var(--thread);
+    display:inline-block; padding:.3em .85em; border:1.5px solid var(--thread); border-radius:999px;
+    margin-bottom:1rem;
+  }
+  .btn{
+    font-family:'Nunito'; font-weight:800; font-size:1rem; border:none; cursor:pointer;
+    border-radius:999px; padding:.9rem 1.8rem; background:var(--thread); color:#fff;
+    box-shadow:0 8px 18px rgba(193,68,60,.35); transition:transform .15s ease;
+  }
+  .btn:active{transform:scale(.96);}
+
+  /* ---------- deck / slides ---------- */
+  .deck{
+    position:fixed; inset:0; background:var(--paper); overflow:hidden;
+  }
+  .slide{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:5.2rem 1.4rem 2.2rem;
+    transform:translateX(100%); opacity:0;
+    transition:transform .5s cubic-bezier(.4,0,.2,1), opacity .5s ease;
+    pointer-events:none;
+    overflow-y:auto;
+  }
+  .slide.active{transform:translateX(0); opacity:1; pointer-events:auto;}
+  .slide.prev{transform:translateX(-100%); opacity:0;}
+
+  .scallop{
+    position:absolute; top:0; left:0; right:0; height:22px;
+    background:
+      radial-gradient(circle at 10px 0, transparent 11px, var(--marigold) 12px) 0 -5px/22px 22px repeat-x,
+      var(--marigold);
+    z-index:20;
+  }
+
+  /* ---------- top chrome ---------- */
+  .topbar{
+    position:fixed; top:22px; left:0; right:0; z-index:30;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:.7rem 1rem;
+  }
+  .pill{
+    background:rgba(251,238,220,.92); backdrop-filter:blur(6px);
+    border:1.5px solid var(--maroon); border-radius:999px;
+    padding:.4rem .75rem; font-weight:800; font-size:.82rem; color:var(--maroon);
+    display:flex; align-items:center; gap:.3rem; cursor:pointer;
+  }
+  .backBtn{ visibility:hidden; }
+  .dots{ display:flex; gap:.32rem; }
+  .dot{ width:6px; height:6px; border-radius:50%; background:var(--gold-line); transition:background .3s, transform .3s; }
+  .dot.on{ background:var(--thread); transform:scale(1.4); }
+  .music-row{ display:flex; gap:.4rem; }
+  #songLabel{
+    position:fixed; top:56px; left:0; right:0; z-index:29;
+    text-align:center; font-size:.68rem; font-weight:700; color:var(--maroon);
+    opacity:.75; pointer-events:none;
+  }
+
+  /* ---------- hero ---------- */
+  #hero .knot-badge{ font-size:3rem; margin-bottom:1rem; filter:drop-shadow(0 6px 10px rgba(107,30,43,.18)); }
+  #hero h1{ font-size:clamp(2.1rem,9vw,3.2rem); line-height:1.1; color:var(--maroon); }
+  #hero .sub{ margin-top:1rem; font-size:1.02rem; color:#6b4a3f; max-width:30ch; }
+  #hero .btn{ margin-top:2.1rem; }
+  .swipe-cue{ margin-top:2rem; font-size:.78rem; color:var(--maroon); opacity:.55; }
+
+  /* ---------- note ---------- */
+  .note-card{
+    background:#fff8ee; border:1.5px solid var(--gold-line); border-radius:20px;
+    padding:2rem 1.5rem; max-width:340px; box-shadow:0 12px 26px rgba(107,30,43,.1);
+  }
+  .note-card p{ font-size:1.05rem; line-height:1.6; }
+  .note-card p[contenteditable="true"]{ outline:none; }
+
+  /* ---------- timeline ---------- */
+  .stat-card{
+    background:#fff8ee; border:1.5px solid var(--gold-line); border-radius:22px;
+    padding:2.2rem 1.5rem; box-shadow:0 12px 28px rgba(107,30,43,.08); max-width:340px;
+  }
+  .from-to{ display:flex; align-items:center; justify-content:center; gap:.5rem; flex-wrap:wrap; }
+  .year{ font-family:'Fraunces'; font-weight:600; font-size:clamp(2.2rem,10vw,3.2rem); color:var(--maroon); }
+  .year[contenteditable="true"]{ outline:none; border-bottom:2px dashed var(--thread); }
+  .arrow{ font-size:1.4rem; color:var(--marigold); }
+  .stat-caption{ margin-top:1rem; color:#6b4a3f; font-size:.95rem; }
+  .stat-caption[contenteditable="true"]{ outline:none; }
+
+  /* ---------- gallery ---------- */
+  #gallery h2{ font-size:clamp(1.5rem,6vw,2rem); color:var(--maroon); margin-bottom:1.5rem; }
+  .rail{
+    display:flex; gap:1rem; overflow-x:auto; padding:.3rem .2rem 1rem;
+    scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
+    width:100%; max-width:340px;
+  }
+  .rail::-webkit-scrollbar{ display:none; }
+  .polaroid{
+    flex:0 0 90%; scroll-snap-align:center; background:#fff; border-radius:10px;
+    padding:.65rem .65rem 1.1rem; box-shadow:0 14px 24px rgba(58,31,26,.14);
+  }
+  .photo-slot{ width:100%; aspect-ratio:4/5; border-radius:4px; overflow:hidden; background:var(--blush); position:relative; }
+  .photo-slot img{ width:100%; height:100%; object-fit:cover; display:block; position:relative; z-index:2; }
+  .photo-slot .placeholder{
+    position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; z-index:1;
+    gap:.4rem; color:#a8483a; font-size:.76rem; font-weight:700; text-align:center; padding:0 .8rem;
+    background:repeating-linear-gradient(135deg, rgba(255,255,255,.5) 0 10px, rgba(255,255,255,0) 10px 20px);
+  }
+  .polaroid figcaption{ margin-top:.65rem; text-align:center; font-size:.9rem; font-weight:600; }
+  .gallery-dots{ display:flex; gap:.35rem; justify-content:center; margin-bottom:1.3rem; }
+  .gallery-dots .dot{ background:var(--gold-line); }
+  .gallery-dots .dot.on{ background:var(--marigold); }
+
+  /* ---------- quiz ---------- */
+  #quiz h2{ font-size:clamp(1.5rem,6vw,2rem); color:var(--maroon); margin-bottom:.3rem; }
+  #quiz .sub{ color:#6b4a3f; margin-bottom:1.3rem; font-size:.9rem; }
+  .quiz-card{
+    background:#fff8ee; border:1.5px solid var(--gold-line); border-radius:20px;
+    padding:1.7rem 1.3rem; max-width:340px; text-align:left; width:100%;
+  }
+  .quiz-progress{ display:flex; gap:.3rem; margin-bottom:1rem; }
+  .quiz-progress .dot{ background:var(--gold-line); }
+  .quiz-progress .dot.on{ background:var(--thread); }
+  .quiz-q{ font-weight:800; font-size:1.05rem; margin-bottom:1rem; }
+  .quiz-options{ display:flex; gap:.6rem; flex-wrap:wrap; }
+  .quiz-opt{
+    flex:1 1 auto; font-family:'Nunito'; font-weight:700; font-size:.9rem; padding:.7rem .9rem;
+    border-radius:14px; border:2px solid var(--maroon); background:transparent; color:var(--maroon); cursor:pointer;
+  }
+  .quiz-opt.chosen{ background:var(--thread); border-color:var(--thread); color:#fff; }
+  .quiz-reveal{ margin-top:.85rem; font-size:.88rem; color:var(--thread); font-style:italic; display:none; }
+  .quiz-reveal.show{ display:block; }
+  #quizNextBtn{ margin-top:1.4rem; display:none; }
+  #quizNextBtn.show{ display:inline-block; }
+
+  /* ---------- match game ---------- */
+  #game h2{ font-size:clamp(1.5rem,6vw,2rem); color:var(--maroon); }
+  #game .sub{ color:#6b4a3f; margin-bottom:1.5rem; font-size:.9rem; }
+  .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; max-width:300px; margin:0 auto; }
+  .card{
+    aspect-ratio:3/4; border-radius:12px; background:var(--thread);
+    display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#fff;
+    cursor:pointer; box-shadow:0 6px 14px rgba(58,31,26,.18); user-select:none;
+  }
+  .card.up{ background:#fff; color:var(--ink); }
+  .card.matched{ background:var(--marigold); color:#fff; cursor:default; }
+  #game-msg{ margin-top:1.2rem; font-weight:700; color:var(--maroon); min-height:1.3em; font-size:.9rem; }
+  #gameNextBtn{ margin-top:1.3rem; }
+
+  /* ---------- closing ---------- */
+  #closing .knot-badge{ font-size:2.3rem; margin-bottom:.8rem; }
+  #closing h2{ font-size:clamp(1.7rem,7vw,2.3rem); color:var(--maroon); margin-bottom:1rem; }
+  #closing p{ color:#5a3b31; line-height:1.65; font-size:1rem; max-width:32ch; margin:0 auto; }
+  #closing p[contenteditable="true"]{ outline:none; border-bottom:2px dashed var(--thread); padding-bottom:.3rem; }
+  .sign{ margin-top:1.4rem; font-family:'Fraunces'; font-style:italic; font-size:1.15rem; color:var(--thread); }
+  .sign[contenteditable="true"]{ outline:none; }
+  #closing .btn{ margin-top:1.8rem; }
+
+  /* ---------- confetti ---------- */
+  .bit{
+    position:fixed; top:-10px; width:9px; height:9px; border-radius:2px; z-index:200;
+    pointer-events:none; animation:fall linear forwards;
+  }
+  @keyframes fall{ to{ transform:translateY(105vh) rotate(540deg); opacity:.9; } }
+
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="scallop"></div>
+<div class="topbar">
+  <div class="pill backBtn" id="backBtn">← Back</div>
+  <div class="dots" id="dots"></div>
+  <div class="music-row">
+    <div class="pill" id="playBtn">🎵</div>
+    <div class="pill" id="nextSongBtn">⏭</div>
+  </div>
+</div>
+<div id="songLabel">Phoolon Ka Taaron Ka — Rakshabandhan Special</div>
+
+<audio id="audio" loop preload="auto">
+  <source src="song1.mp3" type="audio/mpeg">
+</audio>
+<div id="audioFallback" style="display:none; position:fixed; bottom:14px; left:0; right:0; z-index:60; text-align:center;">
+  <audio id="audioVisible" controls loop preload="auto" style="width:88%; max-width:320px;">
+    <source src="song1.mp3" type="audio/mpeg">
+  </audio>
+</div>
+
+<div class="deck" id="deck">
+
+  <!-- 0: HERO -->
+  <section class="slide" id="hero">
+    <div class="knot-badge">🪢</div>
+    <h1>Happy Raksha Bandhan,<br><span class="italic">to all my didi's</span></h1>
+    <p class="sub">Someone spent way too long making this instead of just buying a rakhi card. You're welcome.</p>
+    <button class="btn" data-next>Open My Surprise 🎁</button>
+    <div class="swipe-cue">swipe or tap to continue</div>
+  </section>
+
+  <!-- 1: NOTE -->
+  <section class="slide">
+    <div class="eyebrow">a little preface</div>
+    <div class="note-card">
+      <p contenteditable="true">Look at us. Look how far we've come. Still fighting over the last parantha, still the first person the other calls when something breaks (literally or otherwise).</p>
+    </div>
+    <button class="btn" data-next style="margin-top:2rem;">Continue →</button>
+  </section>
+
+  <!-- 2: TIMELINE -->
+  <section class="slide" id="timeline">
+    <div class="eyebrow">the thread so far</div>
+    <div class="stat-card">
+      <div class="from-to">
+        <span class="year" contenteditable="true">2008</span>
+        <span class="arrow">🧵→</span>
+        <span class="year" contenteditable="true">2026</span>
+      </div>
+      <p class="stat-caption" contenteditable="true">That's 18 years, 18 Raksha Bandhans, more fights than either of us will admit to, and one thread that's never once come undone.</p>
+    </div>
+    <button class="btn" data-next style="margin-top:2rem;">Continue →</button>
+  </section>
+
+  <!-- 3: GALLERY -->
+  <section class="slide" id="gallery">
+    <div class="eyebrow">us, in a few frames</div>
+    <h2>A few from the archives</h2>
+    <div class="gallery-dots" id="galleryDots"></div>
+    <div class="rail" id="rail">
+      <figure class="polaroid">
+        <div class="photo-slot"><img src="photo1.jpg" alt="memory 1" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><div class="placeholder">📷<br>add photo1.jpg</div></div>
+        <figcaption contenteditable="true">the whole wedding-day lineup</figcaption>
+      </figure>
+      <figure class="polaroid">
+        <div class="photo-slot"><img src="photo2.jpg" alt="memory 2" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><div class="placeholder">📷<br>add photo2.jpg</div></div>
+        <figcaption contenteditable="true">the whole gang at the door, as usual</figcaption>
+      </figure>
+      <figure class="polaroid">
+        <div class="photo-slot"><img src="photo3.jpg" alt="memory 3" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><div class="placeholder">📷<br>add photo3.jpg</div></div>
+        <figcaption contenteditable="true">golden hour, fairy lights, the usual chaos</figcaption>
+      </figure>
+      <figure class="polaroid">
+        <div class="photo-slot"><img src="photo4.jpg" alt="memory 4" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><div class="placeholder">📷<br>add photo4.jpg</div></div>
+        <figcaption contenteditable="true">tying the thread, finally with proof</figcaption>
+      </figure>
+      <figure class="polaroid">
+        <div class="photo-slot"><img src="photo5.jpg" alt="memory 5" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"><div class="placeholder">📷<br>add photo5.jpg</div></div>
+        <figcaption contenteditable="true">one more for the road</figcaption>
+      </figure>
+    </div>
+    <button class="btn" data-next style="margin-top:1rem;">Continue →</button>
+  </section>
+
+  <!-- 4: QUIZ -->
+  <section class="slide" id="quiz">
+    <div class="eyebrow">game time</div>
+    <h2>The sibling quiz</h2>
+    <p class="sub">There are no wrong answers here.</p>
+    <div class="quiz-card">
+      <div class="quiz-progress" id="quizProgress"></div>
+      <div id="quizBody"></div>
+      <button class="btn" id="quizNextBtn">Next question →</button>
+    </div>
+  </section>
+
+  <!-- 5: GAME -->
+  <section class="slide" id="game">
+    <div class="eyebrow">match them up</div>
+    <h2>Find the matching rakhis</h2>
+    <p class="sub">Three pairs. Take your time.</p>
+    <div class="grid" id="grid"></div>
+    <div id="game-msg"></div>
+    <button class="btn" data-next id="gameNextBtn">Continue →</button>
+  </section>
+
+  <!-- 6: CLOSING -->
+  <section class="slide" id="closing">
+    <div class="knot-badge">🎀</div>
+    <h2>Til next year</h2>
+    <p contenteditable="true">Yo gng idk what to say love u alll so much my didias 😝</p>
+    <div class="sign" contenteditable="true">— uttu 😝</div>
+    <button class="btn" id="celebrateBtn">🎉 Celebrate</button>
+  </section>
+
+</div>
+
+<script>
+/* ================= SLIDE DECK NAV ================= */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const dotsWrap = document.getElementById('dots');
+const backBtn = document.getElementById('backBtn');
+let idx = 0;
+
+slides.forEach((_,i)=>{
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0 ? ' on' : '');
+  dotsWrap.appendChild(d);
+});
+const dotEls = Array.from(dotsWrap.children);
+
+function render(){
+  slides.forEach((s,i)=>{
+    s.classList.remove('active','prev');
+    if(i===idx) s.classList.add('active');
+    else if(i<idx) s.classList.add('prev');
+  });
+  dotEls.forEach((d,i)=> d.classList.toggle('on', i===idx));
+  backBtn.style.visibility = idx===0 ? 'hidden' : 'visible';
+}
+function goTo(i){
+  idx = Math.max(0, Math.min(slides.length-1, i));
+  render();
+}
+function next(){ goTo(idx+1); }
+function prev(){ goTo(idx-1); }
+render();
+
+backBtn.addEventListener('click', prev);
+document.querySelectorAll('[data-next]').forEach(btn=>{
+  btn.addEventListener('click', next);
+});
+
+/* swipe gesture on the deck (ignored when starting on rail/grid/quiz to avoid conflicts) */
+const deck = document.getElementById('deck');
+let touchStartX=0, touchStartY=0, swiping=false;
+deck.addEventListener('touchstart', (e)=>{
+  const t = e.target;
+  if(t.closest('.rail') || t.closest('.grid') || t.closest('[contenteditable="true"]')) { swiping=false; return; }
+  swiping = true;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+},{passive:true});
+deck.addEventListener('touchend', (e)=>{
+  if(!swiping) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)*1.3){
+    if(dx < 0) next(); else prev();
+  }
+},{passive:true});
+
+/* ================= GALLERY (inner carousel) ================= */
+const rail = document.getElementById('rail');
+const galleryDots = document.getElementById('galleryDots');
+const polaroids = Array.from(rail.children);
+polaroids.forEach((_,i)=>{
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0 ? ' on' : '');
+  galleryDots.appendChild(d);
+});
+const gDotEls = Array.from(galleryDots.children);
+rail.addEventListener('scroll', ()=>{
+  const i = Math.round(rail.scrollLeft / rail.clientWidth * 0.9);
+  const clamped = Math.max(0, Math.min(polaroids.length-1, Math.round(rail.scrollLeft / (rail.scrollWidth/polaroids.length))));
+  gDotEls.forEach((d,j)=> d.classList.toggle('on', j===clamped));
+});
+rail.addEventListener('touchstart', (e)=> e.stopPropagation());
+
+/* ================= QUIZ ================= */
+const quizData = [
+  { q:"Who steals whose clothes more?", a:["I steal yours","You steal mine"], r:"it's still in your cupboard, isn't it." },
+  { q:"Who's actually the favourite child?", a:["Obviously me","Obviously you"], r:"we both know the truth. let's move on." },
+  { q:"Who remembers birthdays without a reminder?", a:["Me, always","You, sometimes"], r:"the calendar app is doing a lot of unpaid labour for this friendship." }
+];
+let qIdx = 0;
+const quizBody = document.getElementById('quizBody');
+const quizProgress = document.getElementById('quizProgress');
+const quizNextBtn = document.getElementById('quizNextBtn');
+
+quizData.forEach((_,i)=>{
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0 ? ' on' : '');
+  quizProgress.appendChild(d);
+});
+const qDotEls = Array.from(quizProgress.children);
+
+function renderQuiz(){
+  const item = quizData[qIdx];
+  quizBody.innerHTML = `
+    <div class="quiz-q">${item.q}</div>
+    <div class="quiz-options">
+      <button class="quiz-opt">${item.a[0]}</button>
+      <button class="quiz-opt">${item.a[1]}</button>
+    </div>
+    <div class="quiz-reveal">${item.r}</div>
+  `;
+  qDotEls.forEach((d,i)=> d.classList.toggle('on', i===qIdx));
+  quizNextBtn.classList.remove('show');
+  quizNextBtn.textContent = qIdx === quizData.length-1 ? 'Continue →' : 'Next question →';
+  quizBody.querySelectorAll('.quiz-opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      quizBody.querySelectorAll('.quiz-opt').forEach(b=>b.classList.remove('chosen'));
+      btn.classList.add('chosen');
+      quizBody.querySelector('.quiz-reveal').classList.add('show');
+      quizNextBtn.classList.add('show');
+    });
+  });
+}
+renderQuiz();
+quizNextBtn.addEventListener('click', ()=>{
+  if(qIdx < quizData.length-1){ qIdx++; renderQuiz(); }
+  else { next(); }
+});
+
+/* ================= MATCH GAME (rakhi themed, no diya) ================= */
+const symbols = ['🎗️','🪢','🌼'];
+let deckCards = [...symbols, ...symbols].sort(()=>Math.random()-.5);
+const grid = document.getElementById('grid');
+let first=null, second=null, lock=false, matchedCount=0;
+
+deckCards.forEach(sym=>{
+  const card = document.createElement('div');
+  card.className='card';
+  card.dataset.sym = sym;
+  card.textContent='🎁';
+  card.addEventListener('click', ()=>flip(card));
+  card.addEventListener('touchstart', (e)=> e.stopPropagation());
+  grid.appendChild(card);
+});
+function flip(card){
+  if(lock || card.classList.contains('up') || card.classList.contains('matched')) return;
+  card.classList.add('up');
+  card.textContent = card.dataset.sym;
+  if(!first){ first = card; return; }
+  second = card;
+  lock = true;
+  if(first.dataset.sym === second.dataset.sym){
+    first.classList.add('matched'); second.classList.add('matched');
+    matchedCount++;
+    first=null; second=null; lock=false;
+    if(matchedCount === symbols.length){
+      document.getElementById('game-msg').textContent = "found them all — some things just belong together 🧡";
+    }
+  } else {
+    setTimeout(()=>{
+      first.classList.remove('up'); first.textContent='🎁';
+      second.classList.remove('up'); second.textContent='🎁';
+      first=null; second=null; lock=false;
+    },700);
+  }
+}
+document.getElementById('grid').addEventListener('touchmove', (e)=> e.stopPropagation());
+
+/* ================= MUSIC ================= */
+const playlist = [
+  { src:'song1.mp3', title:'Phoolon Ka Taaron Ka — Rakshabandhan Special' },
+  { src:'song2.mp3', title:'Add your own second song here (optional)' }
+];
+let songIdx = 0;
+const audio = document.getElementById('audio');
+const playBtn = document.getElementById('playBtn');
+const audioFallback = document.getElementById('audioFallback');
+const audioVisible = document.getElementById('audioVisible');
+
+function showFallback(){
+  audioFallback.style.display = 'block';
+}
+audio.addEventListener('error', showFallback);
+const songLabel = document.getElementById('songLabel');
+let playing = false;
+
+function loadSong(i){
+  songIdx = (i + playlist.length) % playlist.length;
+  audio.querySelector('source').src = playlist[songIdx].src;
+  audio.load();
+  songLabel.textContent = playlist[songIdx].title;
+  if(playing){ audio.play().catch(()=>{}); }
+}
+playBtn.addEventListener('click', ()=>{
+  playing = !playing;
+  playBtn.textContent = playing ? '⏸' : '🎵';
+  if(playing){
+    audio.play().catch(()=> showFallback());
+  } else {
+    audio.pause();
+  }
+});
+document.getElementById('nextSongBtn').addEventListener('click', ()=> loadSong(songIdx+1));
+
+/* start music on first interaction (Open My Surprise) */
+document.querySelector('#hero [data-next]').addEventListener('click', ()=>{
+  if(!playing){
+    playing = true; playBtn.textContent = '⏸';
+    audio.play().catch(()=> showFallback());
+  }
+}, { once:true });
+
+/* ================= CONFETTI ================= */
+const colors = ['#C1443C','#E29332','#6B1E2B','#F4C9B8'];
+function burst(){
+  for(let i=0;i<26;i++){
+    const b = document.createElement('div');
+    b.className='bit';
+    b.style.left = Math.random()*100+'vw';
+    b.style.background = colors[Math.floor(Math.random()*colors.length)];
+    b.style.animationDuration = (2+Math.random()*1.5)+'s';
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(), 3600);
+  }
+}
+document.getElementById('celebrateBtn').addEventListener('click', burst);
+</script>
+</body>
+</html>
